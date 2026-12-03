@@ -55,6 +55,28 @@ tbody tr:last-child td{border-bottom:0}
 .pill{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .p-stop{color:var(--stop);background:var(--stop-bg)} .p-hold{color:var(--hold);background:var(--hold-bg)} .p-cut{color:var(--cut);background:var(--cut-bg)}
 .p-watch{color:var(--watch);background:var(--watch-bg)} .p-keep{color:var(--ok);background:var(--ok-bg)}
+/* Daily spend chart. Colours are two validated chart hues with their own dark steps; text stays in the page's text colours. */
+.viz{--viz-risk:#f47230;--viz-other:#257de0;--viz-grid:#e7e7e7;--viz-base:#c2c2c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747}}
+:root[data-theme="dark"] #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747}
+.viz-lead{margin:0 0 8px;font-size:13px}
+.viz-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+.viz-key{display:inline-flex;align-items:center;gap:6px}
+.viz-sw{width:10px;height:10px;border-radius:2px;flex:none}.viz-sw.risk,.viz-ln.risk{background:var(--viz-risk)}.viz-sw.other,.viz-ln.other{background:var(--viz-other)}
+.viz-plot{position:relative}
+.viz-plot svg{display:block;width:100%;height:auto;overflow:visible}
+.viz-risk{fill:var(--viz-risk)}.viz-other{fill:var(--viz-other)}
+.viz-grid{stroke:var(--viz-grid);stroke-width:1}.viz-base{stroke:var(--viz-base);stroke-width:1}
+.viz-tick{font-size:11px;fill:var(--muted)}.viz-val{font-size:11px;font-weight:600;fill:var(--ink)}
+.viz-plot rect[tabindex]:focus{outline:none}.viz-plot rect[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.viz-tip{position:absolute;top:0;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;z-index:2}
+.viz-tip>b{display:block;margin-bottom:4px}
+.viz-tr{display:flex;align-items:center;gap:6px;color:var(--muted)}.viz-tr b{color:var(--ink);font-weight:600}
+.viz-ln{width:12px;height:3px;border-radius:2px;flex:none}
+.viz-tt{margin-top:4px;color:var(--muted)}
+.viz-table{margin-top:8px;font-size:12.5px}.viz-table summary{cursor:pointer;color:var(--muted)}
+.viz-table table{width:100%;border-collapse:collapse;margin-top:6px}.viz-table th,.viz-table td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.viz-table .r{text-align:right;font-variant-numeric:tabular-nums}
+.viz-table th{color:var(--muted);font-weight:600;font-size:11.5px}
 .bars{display:flex;flex-direction:column;gap:8px}
 .barrow{display:grid;grid-template-columns:minmax(110px,220px) 1fr auto;gap:10px;align-items:center;font-size:12.5px}
 .barrow .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -189,7 +211,7 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
     <div class="card tablebox" id="d-table"></div>
     <div class="grid2" id="d-grid">
       <div class="card"><h3>What changed since the day before</h3><div id="d-changes"></div></div>
-      <div class="card"><h3>Spend on Stop and Hold products, by day</h3><div id="d-history"></div></div>
+      <div class="card"><h3>Daily ad spend, and the part on Stop and Hold products</h3><div id="d-history"></div></div>
     </div>
     <div class="card" id="d-notescard"><h3>Notes</h3><div id="d-notes"></div></div>
   </section>
@@ -244,6 +266,47 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
+  /* Daily spend chart: one column per day, split into spend on Stop and Hold products (bottom) and all other spend (top).
+     One axis (rupees). Hover or tab to a column for the figures; the same figures are in the table under the chart. */
+  function spendChart(host,hist){
+    /* Days with no report are kept as empty slots, so a gap in the dates shows as a gap in the chart. */
+    (function(){var by={},out=[],a=new Date(hist[0].day+"T00:00:00Z"),b=new Date(hist[hist.length-1].day+"T00:00:00Z");hist.forEach(function(h){by[h.day]=h});
+      if(isNaN(a)||isNaN(b)||(b-a)/864e5>31)return;for(var t=a;t<=b;t=new Date(t.getTime()+864e5)){var k=t.toISOString().slice(0,10);out.push(by[k]||{day:k,none:true})}hist=out.slice(-14)})();
+    var NS="http://www.w3.org/2000/svg",W=560,H=230,L=46,R=8,T=14,B=26,pw=W-L-R,ph=H-T-B,n=hist.length;
+    function sv(tag,at,text){var e=document.createElementNS(NS,tag);for(var k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=text;return e}
+    function short(v){return v>=100000?"₹"+(v/100000).toFixed(v%100000?1:0)+"L":v>=1000?"₹"+Math.round(v/1000)+"K":"₹"+v}
+    function dshort(x){var d=new Date(x+"T00:00:00");return isNaN(d)?x:d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+    var mx=Math.max.apply(null,hist.map(function(h){return h.spend||0}).concat([1]));
+    var step=[1000,2000,5000,10000,20000,25000,50000,100000,200000,250000,500000,1000000].filter(function(x){return mx/x<=4})[0]||Math.ceil(mx/4);
+    var top=Math.ceil(mx/step)*step,y=function(v){return T+ph-ph*v/top};
+    var last=hist.filter(function(h){return !h.none}).pop(),lastI=hist.indexOf(last),share=last.spend?Math.round(100*(last.risk_spend||0)/last.spend):0;
+    var box=el("div","viz");
+    box.appendChild(el("p","viz-lead",dshort(last.day)+": "+rs(last.risk_spend)+" of "+rs(last.spend)+" ("+share+"%) went to Stop and Hold products."));
+    var lg=el("div","viz-legend");[["viz-sw risk","On Stop and Hold products"],["viz-sw other","All other spend"]].forEach(function(x){var i=el("span","viz-key");i.appendChild(el("span",x[0]));i.appendChild(el("span",null,x[1]));lg.appendChild(i)});box.appendChild(lg);
+    var wrap=el("div","viz-plot"),svg=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Daily ad spend for the last "+n+" days, split into spend on Stop and Hold products and all other spend. The table below has the same figures."});
+    for(var g=0;g<=top;g+=step){var gy=y(g);svg.appendChild(sv("line",{x1:L,x2:W-R,y1:gy,y2:gy,"class":g?"viz-grid":"viz-base"}));svg.appendChild(sv("text",{x:L-6,y:gy+4,"text-anchor":"end","class":"viz-tick"},short(g)))}
+    var band=pw/n,bw=Math.min(24,band-4),every=Math.ceil(n/7),tip=el("div","viz-tip");tip.hidden=true;
+    function show(i,cols){var h=hist[i];tip.textContent="";tip.appendChild(el("b",null,dshort(h.day)));if(h.none){tip.appendChild(el("div","viz-tt","No report for this day"));tip.hidden=false;tip.style.left=Math.min(78,Math.max(22,(L+band*i+band/2)/W*100))+"%";return}
+      [["risk",rs(h.risk_spend),"Stop and Hold"],["other",rs(Math.max(0,(h.spend||0)-(h.risk_spend||0))),"Other"]].forEach(function(x){var r=el("div","viz-tr");r.appendChild(el("span","viz-ln "+x[0]));r.appendChild(el("b",null,x[1]));r.appendChild(el("span",null,x[2]));tip.appendChild(r)});
+      tip.appendChild(el("div","viz-tt",rs(h.spend)+" total · "+num(h.alerts)+" alerts"));tip.hidden=false;
+      var cx=(L+band*i+band/2)/W*100;tip.style.left=Math.min(78,Math.max(22,cx))+"%";
+      cols.forEach(function(c,j){c.setAttribute("opacity",j===i?1:.45)})}
+    function hide(cols){tip.hidden=true;cols.forEach(function(c){c.setAttribute("opacity",1)})}
+    var cols=[];
+    hist.forEach(function(h,i){var x=L+band*i+(band-bw)/2,rk=Math.min(h.risk_spend||0,h.spend||0),ot=Math.max(0,(h.spend||0)-rk),yr=y(rk),yt=y(rk+ot),gp=rk&&ot?2:0,grp=sv("g",{});
+      if(rk)grp.appendChild(sv("rect",{x:x,y:yr,width:bw,height:Math.max(0,y(0)-yr),"class":"viz-risk"}));
+      if(ot){var hh=Math.max(0,yr-yt-gp),rr=Math.min(4,hh,bw/2);grp.appendChild(sv("path",{d:"M"+x+","+(yt+hh)+"V"+(yt+rr)+"a"+rr+","+rr+" 0 0 1 "+rr+",-"+rr+"H"+(x+bw-rr)+"a"+rr+","+rr+" 0 0 1 "+rr+","+rr+"V"+(yt+hh)+"Z","class":"viz-other"}))}
+      svg.appendChild(grp);cols.push(grp);
+      if(i%every===(n-1)%every)svg.appendChild(sv("text",{x:L+band*i+band/2,y:H-8,"text-anchor":"middle","class":"viz-tick"},dshort(h.day)))});
+    svg.appendChild(sv("text",{x:Math.min(W-R-12,L+band*lastI+band/2),y:Math.max(10,y(last.spend||0)-5),"text-anchor":"middle","class":"viz-val"},short(Math.round(last.spend||0))));
+    hist.forEach(function(h,i){var hit=sv("rect",{x:L+band*i,y:T,width:band,height:ph,fill:"transparent",tabindex:0,"aria-label":h.none?dshort(h.day)+": no report":dshort(h.day)+": "+rs(h.spend)+" total, "+rs(h.risk_spend)+" on Stop and Hold products"});
+      hit.addEventListener("pointerenter",function(){show(i,cols)});hit.addEventListener("pointerleave",function(){hide(cols)});hit.addEventListener("focus",function(){show(i,cols)});hit.addEventListener("blur",function(){hide(cols)});svg.appendChild(hit)});
+    wrap.appendChild(svg);wrap.appendChild(tip);box.appendChild(wrap);
+    var dt=el("details","viz-table"),tb=el("table"),hr=el("tr");dt.appendChild(el("summary",null,"Show as a table"));
+    ["Day","Total spend","Stop and Hold","Share","Alerts"].forEach(function(t,i){var th=el("th",i?"r":null,t);hr.appendChild(th)});tb.appendChild(hr);
+    hist.slice().reverse().forEach(function(h){var r=el("tr");(h.none?[day(h.day),"No report","–","–","–"]:[day(h.day),rs(h.spend),rs(h.risk_spend),(h.spend?Math.round(100*(h.risk_spend||0)/h.spend):0)+"%",num(h.alerts)]).forEach(function(t,i){r.appendChild(el("td",i?"r":null,t))});tb.appendChild(r)});
+    dt.appendChild(tb);box.appendChild(dt);host.appendChild(box);
+  }
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   function num(n){return n==null?"–":Number(n).toLocaleString("en-IN")}
   function rs(n){return n==null?"–":"₹"+num(Math.round(n))}
@@ -280,8 +343,7 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
       {h:"On hand",f:stockText},{h:"In production",f:function(r){return r.production?num(r.production):"–"}}],al,"No stock alerts today.");
     list($("d-changes"),d.changes,"No ads started or stopped, and no product changed alert level.");
     var hb=$("d-history");hb.textContent="";var hist=(d.history||[]).slice(-14);
-    if(!hist.length)hb.appendChild(el("p","empty","Builds up one day at a time."));else{var mx=Math.max.apply(null,hist.map(function(h){return h.risk_spend||0}).concat([1]));var bw=el("div","bars");
-      hist.forEach(function(h){var r=el("div","barrow");r.appendChild(el("span","lab",day(h.day)));var tk=el("div","track"),b=el("div","bar risk");b.style.width=Math.max(1,100*(h.risk_spend||0)/mx)+"%";tk.appendChild(b);r.appendChild(tk);r.appendChild(el("span","val",rs(h.risk_spend)+" · "+num(h.alerts)+" alerts"));bw.appendChild(r)});hb.appendChild(bw)}
+    if(!hist.length)hb.appendChild(el("p","empty","Builds up one day at a time."));else spendChart(hb,hist);
     list($("d-notes"),d.notes,"No notes.");
   }
 
