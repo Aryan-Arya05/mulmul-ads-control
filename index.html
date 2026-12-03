@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* Emira look trial. Add ?look=emira to the address to try the new look, ?look=default to go back. The choice is remembered on this device only; without it the page looks exactly as before. */
-(function(){try{var m=/[?&]look=(emira|default)\b/.exec(location.search);if(m){if(m[1]==="emira")localStorage.setItem("look","emira");else localStorage.removeItem("look")}if(localStorage.getItem("look")==="emira")document.documentElement.setAttribute("data-look","emira")}catch(e){}})();
+(function(){try{var m=/[?&]look=(emira|default)\b/.exec(location.search);if(m){if(m[1]==="emira")localStorage.setItem("look","emira");else localStorage.removeItem("look")}if(localStorage.getItem("look")==="emira"){document.documentElement.setAttribute("data-look","emira");var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();
 </script>
 <style>
 /* one page, three views: #view-dash (ads vs stock), #view-scorer and #view-site (website audit); each view's rules are scoped to its container */
@@ -500,7 +500,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
       <div class="eyebrow">Shop Mulmul · Ads control</div>
       <h1 id="band-title">Ads vs Stock</h1>
       <p class="bandmeta" id="band-meta"></p>
-      <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button></div>
+      <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle" hidden>Theme: Auto</button></div>
     </div>
     <div class="switch" role="tablist" aria-label="Views">
       <button type="button" role="tab" id="tab-dash" aria-selected="true">Ads vs Stock<small>Daily alerts and weekly review</small></button>
@@ -727,6 +727,19 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
   g("gate-out").addEventListener("click",out);g("who-out").addEventListener("click",out);
   sb.auth.onAuthStateChange(function(ev,session){if(session)setTimeout(function(){open(session)},0);else if(!opened)showGate("signin")});
   sb.auth.getSession().then(function(r){if(r.data&&r.data.session)open(r.data.session);else showGate("signin")});
+})();
+</script>
+<script>
+/* Light / dark switch (Emira look only). Auto follows the device; Light and Dark are remembered on this device. */
+(function(){
+  var b=document.getElementById("theme-toggle"),root=document.documentElement;
+  if(!b||root.getAttribute("data-look")!=="emira")return;
+  var ORDER=["auto","light","dark"],NAME={auto:"Auto",light:"Light",dark:"Dark"};
+  function cur(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}return t==="light"||t==="dark"?t:"auto"}
+  b.hidden=false;b.textContent="Theme: "+NAME[cur()];b.setAttribute("aria-label","Change theme. Current: "+NAME[cur()]);
+  b.addEventListener("click",function(){var n=ORDER[(ORDER.indexOf(cur())+1)%3];
+    try{if(n==="auto")localStorage.removeItem("theme");else localStorage.setItem("theme",n)}catch(e){}
+    location.reload()});
 })();
 </script>
 <script>
