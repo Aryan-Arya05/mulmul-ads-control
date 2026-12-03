@@ -136,7 +136,10 @@ __BODY_SITE__
     if(opened)return;
     sb.from("dash_docs").select("name").eq("dashboard",DASH).then(function(r){
       if(r.error||!r.data||!r.data.length){showGate("denied");msg(r.error?"Could not reach the data. Try again.":"");return}
-      opened=true;me=session.user.id;g("who-name").textContent=session.user.email||"";g("gate").hidden=true;g("app").hidden=false;ready(true);
+      opened=true;me=session.user.id;
+      /* Usage tracking: record one open per browser session, so founders and admins can see which apps are used. */
+      try{if(sessionStorage.getItem("mm_open")!==me){sessionStorage.setItem("mm_open",me);sb.rpc("log_app_open",{p_app:"ads-control"}).then(function(){},function(){})}}catch(e){}
+      g("who-name").textContent=session.user.email||"";g("gate").hidden=true;g("app").hidden=false;ready(true);
       if(location.hash&&location.hash.indexOf("access_token")>=0)history.replaceState(null,"",location.pathname);
     });
   }
