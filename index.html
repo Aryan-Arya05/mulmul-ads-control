@@ -457,7 +457,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 #gate .or{text-align:center;font-size:12px;color:var(--muted);margin:14px 0 0}
 .who{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--band-muted);margin-top:10px;flex-wrap:wrap}
 .who button{font:inherit;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:none;color:var(--band-ink);border-radius:999px;padding:4px 12px}
-.who button:hover{background:rgba(255,255,255,.14)}
+.who button:hover,.who a.home:hover{background:rgba(255,255,255,.14)}
+/* Link back to Mulmul Home, the page with a tile for every app. */
+.who a.home{display:inline-flex;align-items:center;gap:6px;font-size:12px;text-decoration:none;border:1px solid rgba(255,255,255,.3);color:var(--band-ink);border-radius:999px;padding:4px 12px}
 
 /* Less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
 #app .bandmeta,#app .switch button small{display:none}
@@ -504,7 +506,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
       <h1 id="band-title">Ads vs Stock</h1>
       <p class="bandmeta" id="band-meta"></p>
       <p class="bandsync" id="band-sync" hidden></p>
-      <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle">Theme: Auto</button></div>
+      <div class="who"><a class="home" href="https://home.mulmul.co/" title="Mulmul Home: all apps"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle">Theme: Auto</button></div>
     </div>
     <div class="switch" role="tablist" aria-label="Views">
       <button type="button" role="tab" id="tab-dash" aria-selected="true">Ads vs Stock<small>Daily alerts and weekly review</small></button>
