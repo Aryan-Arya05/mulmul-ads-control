@@ -473,6 +473,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 :root[data-look="emira"] #gate .box{box-shadow:none;border:1px solid var(--line)}
 /* Emira look: less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
 :root[data-look="emira"] .bandmeta,:root[data-look="emira"] .switch button small{display:none}
+:root[data-look="emira"] td.why,:root[data-look="emira"] td.l.wrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;cursor:pointer}
+:root[data-look="emira"] td.why.open,:root[data-look="emira"] td.l.wrap.open{white-space:normal}
+:root[data-look="emira"] .flag:not(.open)>p{display:none}
+:root[data-look="emira"] .flag .em-more{margin-top:8px}
 :root[data-look="emira"] .bandsync{color:var(--band-muted);font-size:13px;margin:8px 0 0}
 :root[data-look="emira"] .lead:not(.open) p:not(:first-child){display:none}
 :root[data-look="emira"] .card.fold:not(.open)>*:not(h3){display:none}
@@ -754,6 +758,17 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
   function syncLine(){if(!meta||!sync)return;var keep=(meta.textContent||"").split(" \u00b7 ").filter(function(x){return /\b(synced|refreshed|updated)\b/i.test(x)&&/\d/.test(x)});
     sync.textContent=keep.join(" \u00b7 ");sync.hidden=!keep.length}
   if(meta&&sync){syncLine();new MutationObserver(syncLine).observe(meta,{childList:true,characterData:true,subtree:true})}
+  /* Reasons in tables: show the action only ("Replenish before scaling"); a click on the cell shows the full sentence. */
+  function shortReason(t){var i=t.lastIndexOf(": "),x=i>0&&t.length-i-2>=8?t.slice(i+2):t;return x.charAt(0).toUpperCase()+x.slice(1)}
+  function reasons(){var cells=document.querySelectorAll("td.why:not([data-full]),td.l.wrap:not([data-full])");
+    for(var k=0;k<cells.length;k++){var td=cells[k];if(td.children.length)continue;var full=td.textContent;if(!full||full==="\u2013")continue;
+      td.setAttribute("data-full",full);td.setAttribute("title",full);td.textContent=shortReason(full)}}
+  document.addEventListener("click",function(e){var td=e.target&&e.target.closest?e.target.closest("td[data-full]"):null;if(!td)return;
+    var on=td.classList.toggle("open");td.textContent=on?td.getAttribute("data-full"):shortReason(td.getAttribute("data-full"))});
+  /* Site Audit cards: keep the headline and the action; the explanation opens with Details. */
+  function flags(){var f=document.querySelectorAll(".flag");for(var k=0;k<f.length;k++){if(!f[k].querySelector(".em-more")&&f[k].querySelector("p"))f[k].appendChild(btn(f[k],"Details","Hide details"))}}
+  var queued=false;function sweep(){queued=false;reasons();flags()}
+  sweep();new MutationObserver(function(){if(!queued){queued=true;(window.requestAnimationFrame||setTimeout)(sweep)}}).observe(document.getElementById("app"),{childList:true,subtree:true});
   var heads=document.querySelectorAll(".card > h3");
   for(var j=0;j<heads.length;j++){var h=heads[j];if(/^(notes|about|how)\b/i.test(h.textContent.trim())){var c=h.parentNode;c.classList.add("fold");h.appendChild(btn(c,"Show","Hide"))}}
 })();
