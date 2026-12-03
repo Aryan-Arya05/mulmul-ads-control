@@ -8,6 +8,11 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Emira look trial. Add ?look=emira to the address to try the new look, ?look=default to go back. The choice is remembered on this device only; without it the page looks exactly as before. */
+(function(){try{var m=/[?&]look=(emira|default)\b/.exec(location.search);if(m){if(m[1]==="emira")localStorage.setItem("look","emira");else localStorage.removeItem("look")}if(localStorage.getItem("look")==="emira")document.documentElement.setAttribute("data-look","emira")}catch(e){}})();
+</script>
 <style>
 /* one page, three views: #view-dash (ads vs stock), #view-scorer and #view-site (website audit); each view's rules are scoped to its container */
 *{box-sizing:border-box}
@@ -454,6 +459,18 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .who{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--band-muted);margin-top:10px;flex-wrap:wrap}
 .who button{font:inherit;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:none;color:var(--band-ink);border-radius:999px;padding:4px 12px}
 .who button:hover{background:rgba(255,255,255,.14)}
+
+/* Emira look (trial, opt-in with ?look=emira): the Emira design system's colours and type. Applies only when <html data-look="emira">. */
+:root[data-look="emira"]{--display:"Space Grotesk",Arial,sans-serif;--body:"Inter",Arial,sans-serif;
+  --bg:#f7f4ee;--panel:#fbf9f5;--ink:#1b1a17;--muted:#55504a;--line:#d9d1c3;--accent:#b4532a;--accent-soft:#f3ddd1;--soft:#efe9de;
+  --band:#1b1a17;--band2:#1b1a17;--band-ink:#f7f4ee;--band-muted:#cfc8bb;--gold:#e0895e;--shadow:none;
+  --stop:#b3261e;--stop-bg:#fbe6e4;--hold:#8a5508;--hold-bg:#fbf0d9}
+@media (prefers-color-scheme: dark){:root[data-look="emira"]:not([data-theme="light"]){--bg:#1b1a17;--panel:#24221e;--ink:#f7f4ee;--muted:#cfc8bb;--line:#3f3b34;--accent:#e0895e;--accent-soft:#4a2a1c;--soft:#2e2b26;--band:#2e2b26;--band2:#2e2b26;--shadow:none;--stop:#f28b85;--stop-bg:#3d1c1a;--hold:#e3b45a;--hold-bg:#3a2c10}}
+:root[data-look="emira"][data-theme="dark"]{--bg:#1b1a17;--panel:#24221e;--ink:#f7f4ee;--muted:#cfc8bb;--line:#3f3b34;--accent:#e0895e;--accent-soft:#4a2a1c;--soft:#2e2b26;--band:#2e2b26;--band2:#2e2b26;--shadow:none;--stop:#f28b85;--stop-bg:#3d1c1a;--hold:#e3b45a;--hold-bg:#3a2c10}
+:root[data-look="emira"] h1,:root[data-look="emira"] h2,:root[data-look="emira"] h3{font-family:var(--display);letter-spacing:-.01em}
+:root[data-look="emira"] .switch button[aria-selected="true"]{background:#f7f4ee;color:#1b1a17;box-shadow:inset 0 -3px 0 #e0895e}
+:root[data-look="emira"] .switch button[aria-selected="true"] small{color:#55504a}
+:root[data-look="emira"] #gate .box{box-shadow:none;border:1px solid var(--line)}
 
 [hidden]{display:none!important}
 @media (max-width:760px){.switch{width:100%}.switch button{flex:1;padding:8px 8px;white-space:normal;font-size:13px}.switch button small{display:none}}
