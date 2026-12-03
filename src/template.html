@@ -69,6 +69,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 :root[data-look="emira"] #gate .box{box-shadow:none;border:1px solid var(--line)}
 /* Emira look: less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
 :root[data-look="emira"] .bandmeta,:root[data-look="emira"] .switch button small{display:none}
+:root[data-look="emira"] .bandsync{color:var(--band-muted);font-size:13px;margin:8px 0 0}
 :root[data-look="emira"] .lead:not(.open) p:not(:first-child){display:none}
 :root[data-look="emira"] .card.fold:not(.open)>*:not(h3){display:none}
 :root[data-look="emira"] .card.fold>h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0}
@@ -105,6 +106,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
       <div class="eyebrow">Shop Mulmul · Ads control</div>
       <h1 id="band-title">Ads vs Stock</h1>
       <p class="bandmeta" id="band-meta"></p>
+      <p class="bandsync" id="band-sync" hidden></p>
       <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle" hidden>Theme: Auto</button></div>
     </div>
     <div class="switch" role="tablist" aria-label="Views">
@@ -165,6 +167,11 @@ __BODY_SITE__
   function lead(l){if(l.querySelector(".em-more"))return;if(l.querySelectorAll("p").length>1){l.classList.remove("open");l.appendChild(btn(l,"Details","Hide details"))}}
   var leads=document.querySelectorAll(".lead");
   for(var i=0;i<leads.length;i++){(function(l){lead(l);new MutationObserver(function(){lead(l)}).observe(l,{childList:true})})(leads[i])}
+  /* The header description is hidden in this look, but its sync time must stay: keep only the parts that say when the data was synced, refreshed or updated. */
+  var meta=document.getElementById("band-meta"),sync=document.getElementById("band-sync");
+  function syncLine(){if(!meta||!sync)return;var keep=(meta.textContent||"").split(" \u00b7 ").filter(function(x){return /\b(synced|refreshed|updated)\b/i.test(x)&&/\d/.test(x)});
+    sync.textContent=keep.join(" \u00b7 ");sync.hidden=!keep.length}
+  if(meta&&sync){syncLine();new MutationObserver(syncLine).observe(meta,{childList:true,characterData:true,subtree:true})}
   var heads=document.querySelectorAll(".card > h3");
   for(var j=0;j<heads.length;j++){var h=heads[j];if(/^(notes|about|how)\b/i.test(h.textContent.trim())){var c=h.parentNode;c.classList.add("fold");h.appendChild(btn(c,"Show","Hide"))}}
 })();
