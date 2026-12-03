@@ -8,10 +8,9 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-/* Emira look trial. Add ?look=emira to the address to try the new look, ?look=default to go back. The choice is remembered on this device only; without it the page looks exactly as before. */
-(function(){try{var m=/[?&]look=(emira|default)\b/.exec(location.search);if(m){if(m[1]==="emira")localStorage.setItem("look","emira");else localStorage.removeItem("look")}if(localStorage.getItem("look")==="emira"){document.documentElement.setAttribute("data-look","emira");var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){}})();
+/* Light or dark, if this person chose one with the Theme button; otherwise the page follows the device. */
+(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);localStorage.removeItem("look")}catch(e){}})();
 </script>
 <style>
 /* one page, three views: #view-dash (ads vs stock), #view-scorer and #view-site (website audit); each view's rules are scoped to its container */
@@ -460,31 +459,21 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .who button{font:inherit;font-size:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:none;color:var(--band-ink);border-radius:999px;padding:4px 12px}
 .who button:hover{background:rgba(255,255,255,.14)}
 
-/* Emira look (trial, opt-in with ?look=emira): the Emira design system's colours and type. Applies only when <html data-look="emira">. */
-:root[data-look="emira"]{--display:"Space Grotesk",Arial,sans-serif;--body:"Inter",Arial,sans-serif;
-  --bg:#f7f4ee;--panel:#fbf9f5;--ink:#1b1a17;--muted:#55504a;--line:#d9d1c3;--accent:#b4532a;--accent-soft:#f3ddd1;--soft:#efe9de;
-  --band:#1b1a17;--band2:#1b1a17;--band-ink:#f7f4ee;--band-muted:#cfc8bb;--gold:#e0895e;--shadow:none;
-  --stop:#b3261e;--stop-bg:#fbe6e4;--hold:#8a5508;--hold-bg:#fbf0d9}
-@media (prefers-color-scheme: dark){:root[data-look="emira"]:not([data-theme="light"]){--bg:#1b1a17;--panel:#24221e;--ink:#f7f4ee;--muted:#cfc8bb;--line:#3f3b34;--accent:#e0895e;--accent-soft:#4a2a1c;--soft:#2e2b26;--band:#2e2b26;--band2:#2e2b26;--shadow:none;--stop:#f28b85;--stop-bg:#3d1c1a;--hold:#e3b45a;--hold-bg:#3a2c10}}
-:root[data-look="emira"][data-theme="dark"]{--bg:#1b1a17;--panel:#24221e;--ink:#f7f4ee;--muted:#cfc8bb;--line:#3f3b34;--accent:#e0895e;--accent-soft:#4a2a1c;--soft:#2e2b26;--band:#2e2b26;--band2:#2e2b26;--shadow:none;--stop:#f28b85;--stop-bg:#3d1c1a;--hold:#e3b45a;--hold-bg:#3a2c10}
-:root[data-look="emira"] h1,:root[data-look="emira"] h2,:root[data-look="emira"] h3{font-family:var(--display);letter-spacing:-.01em}
-:root[data-look="emira"] .switch button[aria-selected="true"]{background:#f7f4ee;color:#1b1a17;box-shadow:inset 0 -3px 0 #e0895e}
-:root[data-look="emira"] .switch button[aria-selected="true"] small{color:#55504a}
-:root[data-look="emira"] #gate .box{box-shadow:none;border:1px solid var(--line)}
-/* Emira look: less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
-:root[data-look="emira"] .bandmeta,:root[data-look="emira"] .switch button small{display:none}
-:root[data-look="emira"] td.why,:root[data-look="emira"] td.l.wrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;cursor:pointer}
-:root[data-look="emira"] td.why.open,:root[data-look="emira"] td.l.wrap.open{white-space:normal}
-:root[data-look="emira"] .flag:not(.open)>p{display:none}
-:root[data-look="emira"] .flag .em-more{margin-top:8px}
-:root[data-look="emira"] .bandsync{color:var(--band-muted);font-size:13px;margin:8px 0 0}
-:root[data-look="emira"] .lead:not(.open) p:not(:first-child){display:none}
-:root[data-look="emira"] .card.fold:not(.open)>*:not(h3){display:none}
-:root[data-look="emira"] .card.fold>h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0}
-:root[data-look="emira"] .card.fold.open>h3{margin-bottom:10px}
-:root[data-look="emira"] .em-more{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 12px;align-self:flex-start;white-space:nowrap}
-:root[data-look="emira"] .em-more:hover{background:var(--soft)}
-:root[data-look="emira"] .em-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
+#app .bandmeta,#app .switch button small{display:none}
+#app td.wrap{display:table-cell;padding:8px 10px;margin:0}
+#app td.why,#app td.l.wrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px;cursor:pointer}
+#app td.why.open,#app td.l.wrap.open{white-space:normal}
+#app .flag:not(.open)>p{display:none}
+#app .flag .em-more{margin-top:8px}
+#app .bandsync{color:var(--band-muted);font-size:13px;margin:8px 0 0}
+#app .lead:not(.open) p:not(:first-child){display:none}
+#app .card.fold:not(.open)>*:not(h3){display:none}
+#app .card.fold>h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0}
+#app .card.fold.open>h3{margin-bottom:10px}
+#app .em-more{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 12px;align-self:flex-start;white-space:nowrap}
+#app .em-more:hover{background:var(--soft)}
+#app .em-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 [hidden]{display:none!important}
 @media (max-width:760px){.switch{width:100%}.switch button{flex:1;padding:8px 8px;white-space:normal;font-size:13px}.switch button small{display:none}}
@@ -515,7 +504,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
       <h1 id="band-title">Ads vs Stock</h1>
       <p class="bandmeta" id="band-meta"></p>
       <p class="bandsync" id="band-sync" hidden></p>
-      <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle" hidden>Theme: Auto</button></div>
+      <div class="who"><span id="who-name"></span><button type="button" id="who-out">Sign out</button><button type="button" id="theme-toggle">Theme: Auto</button></div>
     </div>
     <div class="switch" role="tablist" aria-label="Views">
       <button type="button" role="tab" id="tab-dash" aria-selected="true">Ads vs Stock<small>Daily alerts and weekly review</small></button>
@@ -745,9 +734,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 })();
 </script>
 <script>
-/* Less to read (Emira look only). Summaries show their headline with a "Details" button; cards titled Notes, About or How are folded behind "Show". */
+/* Less to read. Summaries show their headline with a "Details" button; cards titled Notes, About or How are folded behind "Show". */
 (function(){
-  if(document.documentElement.getAttribute("data-look")!=="emira"||!window.MutationObserver)return;
+  if(!window.MutationObserver)return;
   function btn(box,more,less){var b=document.createElement("button");b.type="button";b.className="em-more";b.textContent=more;b.setAttribute("aria-expanded","false");
     b.addEventListener("click",function(){var on=box.classList.toggle("open");b.textContent=on?less:more;b.setAttribute("aria-expanded",on?"true":"false")});return b}
   function lead(l){if(l.querySelector(".em-more"))return;if(l.querySelectorAll("p").length>1){l.classList.remove("open");l.appendChild(btn(l,"Details","Hide details"))}}
@@ -760,11 +749,13 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
   if(meta&&sync){syncLine();new MutationObserver(syncLine).observe(meta,{childList:true,characterData:true,subtree:true})}
   /* Reasons in tables: show the action only ("Replenish before scaling"); a click on the cell shows the full sentence. */
   function shortReason(t){var i=t.lastIndexOf(": "),x=i>0&&t.length-i-2>=8?t.slice(i+2):t;return x.charAt(0).toUpperCase()+x.slice(1)}
+  /* Only the Scorer writes its reasons as "evidence: action"; other tables keep their sentence, cut to one line. */
+  function shortFor(td,full){return td.classList.contains("why")?shortReason(full):full}
   function reasons(){var cells=document.querySelectorAll("td.why:not([data-full]),td.l.wrap:not([data-full])");
     for(var k=0;k<cells.length;k++){var td=cells[k];if(td.children.length)continue;var full=td.textContent;if(!full||full==="\u2013")continue;
-      td.setAttribute("data-full",full);td.setAttribute("title",full);td.textContent=shortReason(full)}}
+      td.setAttribute("data-full",full);td.setAttribute("title",full);td.textContent=shortFor(td,full)}}
   document.addEventListener("click",function(e){var td=e.target&&e.target.closest?e.target.closest("td[data-full]"):null;if(!td)return;
-    var on=td.classList.toggle("open");td.textContent=on?td.getAttribute("data-full"):shortReason(td.getAttribute("data-full"))});
+    var on=td.classList.toggle("open");td.textContent=on?td.getAttribute("data-full"):shortFor(td,td.getAttribute("data-full"))});
   /* Site Audit cards: keep the headline and the action; the explanation opens with Details. */
   function flags(){var f=document.querySelectorAll(".flag");for(var k=0;k<f.length;k++){if(!f[k].querySelector(".em-more")&&f[k].querySelector("p"))f[k].appendChild(btn(f[k],"Details","Hide details"))}}
   var queued=false;function sweep(){queued=false;reasons();flags()}
@@ -774,10 +765,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 })();
 </script>
 <script>
-/* Light / dark switch (Emira look only). Auto follows the device; Light and Dark are remembered on this device. */
+/* Light / dark switch. Auto follows the device; Light and Dark are remembered on this device. */
 (function(){
   var b=document.getElementById("theme-toggle"),root=document.documentElement;
-  if(!b||root.getAttribute("data-look")!=="emira")return;
+  if(!b)return;
   var ORDER=["auto","light","dark"],NAME={auto:"Auto",light:"Light",dark:"Dark"};
   function cur(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}return t==="light"||t==="dark"?t:"auto"}
   b.hidden=false;b.textContent="Theme: "+NAME[cur()];b.setAttribute("aria-label","Change theme. Current: "+NAME[cur()]);
