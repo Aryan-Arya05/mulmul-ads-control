@@ -471,6 +471,15 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 :root[data-look="emira"] .switch button[aria-selected="true"]{background:#f7f4ee;color:#1b1a17;box-shadow:inset 0 -3px 0 #e0895e}
 :root[data-look="emira"] .switch button[aria-selected="true"] small{color:#55504a}
 :root[data-look="emira"] #gate .box{box-shadow:none;border:1px solid var(--line)}
+/* Emira look: less to read. Each summary shows its headline only, notes are folded, and the header drops its description; everything is one click away. */
+:root[data-look="emira"] .bandmeta,:root[data-look="emira"] .switch button small{display:none}
+:root[data-look="emira"] .lead:not(.open) p:not(:first-child){display:none}
+:root[data-look="emira"] .card.fold:not(.open)>*:not(h3){display:none}
+:root[data-look="emira"] .card.fold>h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:0}
+:root[data-look="emira"] .card.fold.open>h3{margin-bottom:10px}
+:root[data-look="emira"] .em-more{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 12px;align-self:flex-start;white-space:nowrap}
+:root[data-look="emira"] .em-more:hover{background:var(--soft)}
+:root[data-look="emira"] .em-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 [hidden]{display:none!important}
 @media (max-width:760px){.switch{width:100%}.switch button{flex:1;padding:8px 8px;white-space:normal;font-size:13px}.switch button small{display:none}}
@@ -727,6 +736,19 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
   g("gate-out").addEventListener("click",out);g("who-out").addEventListener("click",out);
   sb.auth.onAuthStateChange(function(ev,session){if(session)setTimeout(function(){open(session)},0);else if(!opened)showGate("signin")});
   sb.auth.getSession().then(function(r){if(r.data&&r.data.session)open(r.data.session);else showGate("signin")});
+})();
+</script>
+<script>
+/* Less to read (Emira look only). Summaries show their headline with a "Details" button; cards titled Notes, About or How are folded behind "Show". */
+(function(){
+  if(document.documentElement.getAttribute("data-look")!=="emira"||!window.MutationObserver)return;
+  function btn(box,more,less){var b=document.createElement("button");b.type="button";b.className="em-more";b.textContent=more;b.setAttribute("aria-expanded","false");
+    b.addEventListener("click",function(){var on=box.classList.toggle("open");b.textContent=on?less:more;b.setAttribute("aria-expanded",on?"true":"false")});return b}
+  function lead(l){if(l.querySelector(".em-more"))return;if(l.querySelectorAll("p").length>1){l.classList.remove("open");l.appendChild(btn(l,"Details","Hide details"))}}
+  var leads=document.querySelectorAll(".lead");
+  for(var i=0;i<leads.length;i++){(function(l){lead(l);new MutationObserver(function(){lead(l)}).observe(l,{childList:true})})(leads[i])}
+  var heads=document.querySelectorAll(".card > h3");
+  for(var j=0;j<heads.length;j++){var h=heads[j];if(/^(notes|about|how)\b/i.test(h.textContent.trim())){var c=h.parentNode;c.classList.add("fold");h.appendChild(btn(c,"Show","Hide"))}}
 })();
 </script>
 <script>
