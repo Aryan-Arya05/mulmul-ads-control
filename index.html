@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-app="ads">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
 /* Light or dark, if this person chose one with the Theme button; otherwise the page follows the device. */
 (function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);localStorage.removeItem("look")}catch(e){}})();
@@ -513,6 +513,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 [hidden]{display:none!important}
 @media (max-width:760px){.switch{width:100%}.switch button{flex:1;padding:8px 8px;white-space:normal;font-size:13px}.switch button small{display:none}}
 </style>
+<!-- The shared Mulmul look: colours, typeface, frosted panels. Kept in one file so it is changed once for every app. -->
+<link rel="stylesheet" href="https://home.mulmul.co/theme.css">
 </head>
 <body>
 <div id="gate">
