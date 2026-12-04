@@ -56,16 +56,16 @@ tbody tr:last-child td{border-bottom:0}
 .p-stop{color:var(--stop);background:var(--stop-bg)} .p-hold{color:var(--hold);background:var(--hold-bg)} .p-cut{color:var(--cut);background:var(--cut-bg)}
 .p-watch{color:var(--watch);background:var(--watch-bg)} .p-keep{color:var(--ok);background:var(--ok-bg)}
 /* Daily spend chart. Colours are two validated chart hues with their own dark steps; text stays in the page's text colours. */
-.viz{--viz-risk:#f47230;--viz-other:#257de0;--viz-grid:#e7e7e7;--viz-base:#c2c2c2}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747}}
-:root[data-theme="dark"] #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747}
+.viz{--viz-risk:#f47230;--viz-other:#257de0;--viz-grid:#e7e7e7;--viz-base:#c2c2c2;--viz-nosplit:#a9a9a9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747;--viz-nosplit:#6e6e6e}}
+:root[data-theme="dark"] #view-dash .viz{--viz-risk:#e76624;--viz-other:#338ced;--viz-grid:#303030;--viz-base:#474747;--viz-nosplit:#6e6e6e}
 .viz-lead{margin:0 0 8px;font-size:13px}
 .viz-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
 .viz-key{display:inline-flex;align-items:center;gap:6px}
-.viz-sw{width:10px;height:10px;border-radius:2px;flex:none}.viz-sw.risk,.viz-ln.risk{background:var(--viz-risk)}.viz-sw.other,.viz-ln.other{background:var(--viz-other)}
+.viz-sw{width:10px;height:10px;border-radius:2px;flex:none}.viz-sw.risk,.viz-ln.risk{background:var(--viz-risk)}.viz-sw.other,.viz-ln.other{background:var(--viz-other)}.viz-sw.nosplit,.viz-ln.nosplit{background:var(--viz-nosplit)}
 .viz-plot{position:relative}
 .viz-plot svg{display:block;width:100%;height:auto;overflow:visible}
-.viz-risk{fill:var(--viz-risk)}.viz-other{fill:var(--viz-other)}
+.viz-risk{fill:var(--viz-risk)}.viz-other{fill:var(--viz-other)}.viz-nosplit{fill:var(--viz-nosplit)}
 .viz-grid{stroke:var(--viz-grid);stroke-width:1}.viz-base{stroke:var(--viz-base);stroke-width:1}
 .viz-tick{font-size:11px;fill:var(--muted)}.viz-val{font-size:11px;font-weight:600;fill:var(--ink)}
 .viz-plot rect[tabindex]:focus{outline:none}.viz-plot rect[tabindex]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
@@ -281,12 +281,14 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
     var top=Math.ceil(mx/step)*step,y=function(v){return T+ph-ph*v/top};
     var last=hist.filter(function(h){return !h.none}).pop(),lastI=hist.indexOf(last),share=last.spend?Math.round(100*(last.risk_spend||0)/last.spend):0;
     var box=el("div","viz");
-    box.appendChild(el("p","viz-lead",dshort(last.day)+": "+rs(last.risk_spend)+" of "+rs(last.spend)+" ("+share+"%) went to Stop and Hold products."));
-    var lg=el("div","viz-legend");[["viz-sw risk","On Stop and Hold products"],["viz-sw other","All other spend"]].forEach(function(x){var i=el("span","viz-key");i.appendChild(el("span",x[0]));i.appendChild(el("span",null,x[1]));lg.appendChild(i)});box.appendChild(lg);
+    var ns=function(h){return !h.none&&h.risk_spend==null},anyNs=hist.some(ns);
+    box.appendChild(el("p","viz-lead",ns(last)?dshort(last.day)+": "+rs(last.spend)+" spent. The Stop and Hold split was not recorded for this day.":dshort(last.day)+": "+rs(last.risk_spend)+" of "+rs(last.spend)+" ("+share+"%) went to Stop and Hold products."));
+    var lg=el("div","viz-legend");[["viz-sw risk","On Stop and Hold products"],["viz-sw other","All other spend"]].concat(anyNs?[["viz-sw nosplit","Total only, split not recorded"]]:[]).forEach(function(x){var i=el("span","viz-key");i.appendChild(el("span",x[0]));i.appendChild(el("span",null,x[1]));lg.appendChild(i)});box.appendChild(lg);
     var wrap=el("div","viz-plot"),svg=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Daily ad spend for the last "+n+" days, split into spend on Stop and Hold products and all other spend. The table below has the same figures."});
     for(var g=0;g<=top;g+=step){var gy=y(g);svg.appendChild(sv("line",{x1:L,x2:W-R,y1:gy,y2:gy,"class":g?"viz-grid":"viz-base"}));svg.appendChild(sv("text",{x:L-6,y:gy+4,"text-anchor":"end","class":"viz-tick"},short(g)))}
     var band=pw/n,bw=Math.min(24,band-4),every=Math.ceil(n/7),tip=el("div","viz-tip");tip.hidden=true;
     function show(i,cols){var h=hist[i];tip.textContent="";tip.appendChild(el("b",null,dshort(h.day)));if(h.none){tip.appendChild(el("div","viz-tt","No report for this day"));tip.hidden=false;tip.style.left=Math.min(78,Math.max(22,(L+band*i+band/2)/W*100))+"%";return}
+      if(ns(h)){var r0=el("div","viz-tr");r0.appendChild(el("span","viz-ln nosplit"));r0.appendChild(el("b",null,rs(h.spend)));r0.appendChild(el("span",null,"Total"));tip.appendChild(r0);tip.appendChild(el("div","viz-tt","Filled in later from Meta. Stop and Hold split not recorded."));tip.hidden=false;tip.style.left=Math.min(78,Math.max(22,(L+band*i+band/2)/W*100))+"%";cols.forEach(function(c,j){c.setAttribute("opacity",j===i?1:.45)});return}
       [["risk",rs(h.risk_spend),"Stop and Hold"],["other",rs(Math.max(0,(h.spend||0)-(h.risk_spend||0))),"Other"]].forEach(function(x){var r=el("div","viz-tr");r.appendChild(el("span","viz-ln "+x[0]));r.appendChild(el("b",null,x[1]));r.appendChild(el("span",null,x[2]));tip.appendChild(r)});
       tip.appendChild(el("div","viz-tt",rs(h.spend)+" total · "+num(h.alerts)+" alerts"));tip.hidden=false;
       var cx=(L+band*i+band/2)/W*100;tip.style.left=Math.min(78,Math.max(22,cx))+"%";
@@ -295,16 +297,16 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
     var cols=[];
     hist.forEach(function(h,i){var x=L+band*i+(band-bw)/2,rk=Math.min(h.risk_spend||0,h.spend||0),ot=Math.max(0,(h.spend||0)-rk),yr=y(rk),yt=y(rk+ot),gp=rk&&ot?2:0,grp=sv("g",{});
       if(rk)grp.appendChild(sv("rect",{x:x,y:yr,width:bw,height:Math.max(0,y(0)-yr),"class":"viz-risk"}));
-      if(ot){var hh=Math.max(0,yr-yt-gp),rr=Math.min(4,hh,bw/2);grp.appendChild(sv("path",{d:"M"+x+","+(yt+hh)+"V"+(yt+rr)+"a"+rr+","+rr+" 0 0 1 "+rr+",-"+rr+"H"+(x+bw-rr)+"a"+rr+","+rr+" 0 0 1 "+rr+","+rr+"V"+(yt+hh)+"Z","class":"viz-other"}))}
+      if(ot){var hh=Math.max(0,yr-yt-gp),rr=Math.min(4,hh,bw/2);grp.appendChild(sv("path",{d:"M"+x+","+(yt+hh)+"V"+(yt+rr)+"a"+rr+","+rr+" 0 0 1 "+rr+",-"+rr+"H"+(x+bw-rr)+"a"+rr+","+rr+" 0 0 1 "+rr+","+rr+"V"+(yt+hh)+"Z","class":ns(h)?"viz-nosplit":"viz-other"}))}
       svg.appendChild(grp);cols.push(grp);
       if(i%every===(n-1)%every)svg.appendChild(sv("text",{x:L+band*i+band/2,y:H-8,"text-anchor":"middle","class":"viz-tick"},dshort(h.day)))});
     svg.appendChild(sv("text",{x:Math.min(W-R-12,L+band*lastI+band/2),y:Math.max(10,y(last.spend||0)-5),"text-anchor":"middle","class":"viz-val"},short(Math.round(last.spend||0))));
-    hist.forEach(function(h,i){var hit=sv("rect",{x:L+band*i,y:T,width:band,height:ph,fill:"transparent",tabindex:0,"aria-label":h.none?dshort(h.day)+": no report":dshort(h.day)+": "+rs(h.spend)+" total, "+rs(h.risk_spend)+" on Stop and Hold products"});
+    hist.forEach(function(h,i){var hit=sv("rect",{x:L+band*i,y:T,width:band,height:ph,fill:"transparent",tabindex:0,"aria-label":h.none?dshort(h.day)+": no report":ns(h)?dshort(h.day)+": "+rs(h.spend)+" total, Stop and Hold split not recorded":dshort(h.day)+": "+rs(h.spend)+" total, "+rs(h.risk_spend)+" on Stop and Hold products"});
       hit.addEventListener("pointerenter",function(){show(i,cols)});hit.addEventListener("pointerleave",function(){hide(cols)});hit.addEventListener("focus",function(){show(i,cols)});hit.addEventListener("blur",function(){hide(cols)});svg.appendChild(hit)});
     wrap.appendChild(svg);wrap.appendChild(tip);box.appendChild(wrap);
     var dt=el("details","viz-table"),tb=el("table"),hr=el("tr");dt.appendChild(el("summary",null,"Show as a table"));
     ["Day","Total spend","Stop and Hold","Share","Alerts"].forEach(function(t,i){var th=el("th",i?"r":null,t);hr.appendChild(th)});tb.appendChild(hr);
-    hist.slice().reverse().forEach(function(h){var r=el("tr");(h.none?[day(h.day),"No report","–","–","–"]:[day(h.day),rs(h.spend),rs(h.risk_spend),(h.spend?Math.round(100*(h.risk_spend||0)/h.spend):0)+"%",num(h.alerts)]).forEach(function(t,i){r.appendChild(el("td",i?"r":null,t))});tb.appendChild(r)});
+    hist.slice().reverse().forEach(function(h){var r=el("tr");(h.none?[day(h.day),"No report","–","–","–"]:ns(h)?[day(h.day),rs(h.spend),"Not recorded","–","–"]:[day(h.day),rs(h.spend),rs(h.risk_spend),(h.spend?Math.round(100*(h.risk_spend||0)/h.spend):0)+"%",num(h.alerts)]).forEach(function(t,i){r.appendChild(el("td",i?"r":null,t))});tb.appendChild(r)});
     dt.appendChild(tb);box.appendChild(dt);host.appendChild(box);
   }
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
