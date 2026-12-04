@@ -663,10 +663,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
     <div class="note">
       <h2>What each verdict means</h2>
       <ul>
-        <li><b>Push</b>: proven demand, at least 21 days of cover in real pairs, page converts.</li>
-        <li><b>Test</b>: launched in the last 30 days with 30+ pairs and images ready.</li>
-        <li><b>Hold</b>: under 21 days of cover, stock still in production, core sizes broken, high reversals, or steady without being a hero.</li>
-        <li><b>Stop</b>: was selling, now under 8 pairs or under 10 days of cover.</li>
+        <li><b>Push</b>: proven demand, at least 21 days of cover in real pairs, page converts. Pairs still in production count as stock, because orders are taken against them.</li>
+        <li><b>Test</b>: launched in the last 30 days with 30+ pairs (on hand plus in production) and images ready.</li>
+        <li><b>Hold</b>: under 21 days of cover even with production counted, core sizes broken with nothing in production, high reversals, or steady without being a hero.</li>
+        <li><b>Stop</b>: was selling, now under 8 pairs or under 10 days of cover, with production counted.</li>
         <li><b>Fix page</b>: 2,000+ landing sessions and a buy rate far below the store median.</li>
         <li><b>Clear</b>: 80+ pairs, 2 or fewer sold in 30 days, older than 120 days.</li>
       </ul>
@@ -1102,7 +1102,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
   function onCat(o){return o.ad==null&&(o.ats||0)>=50}
   function onColl(o){return !onSingle(o)&&!onCat(o)&&!!(o.col&&o.col.length)}
   function onAny(o){return onSingle(o)||onCat(o)||onColl(o)}
-  function lowStock(o){return o.stock<8||o.v==="STOP"||(o.v==="HOLD"&&o.stock<21)}
+  function lowStock(o){var a=o.stock+(o.pr||0);return a<8||o.v==="STOP"||(o.v==="HOLD"&&a<21)}
   function tiles(){
     var box=$("tiles");box.textContent="";
     ["PUSH","TEST","HOLD","STOP","FIX","CLEAR"].forEach(function(v){
@@ -1171,7 +1171,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
       tr.appendChild(el("td",o.conv==null?"dim":null,o.conv==null?"–":o.conv.toFixed(2)+"%"));
       tr.appendChild(el("td",o.ats==null?"dim":(lowStock(o)&&o.ats>=50?"warn":null),num(o.ats)));
       tr.appendChild(el("td",o.atp==null?"dim":null,o.ats==null?"–":num(o.atp)));
-      tr.appendChild(el("td",o.ad==null?"dim":(o.stock<8||o.v==="STOP"||(o.v==="HOLD"&&o.stock<21)?"warn":null),o.ad==null?"–":"₹"+num(o.ad)));
+      tr.appendChild(el("td",o.ad==null?"dim":(lowStock(o)?"warn":null),o.ad==null?"–":"₹"+num(o.ad)));
       tr.appendChild(el("td",o.roas==null?"dim":null,o.roas==null?(o.ad==null?"–":"none"):o.roas.toFixed(2)));
       tr.appendChild(el("td",o.age==null?"dim":null,o.age==null?"–":num(o.age)));
       var x=el("td"),b=el("button","rowbtn",state.open[o.t]?"Hide":"Detail");b.type="button";

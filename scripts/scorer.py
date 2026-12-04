@@ -401,8 +401,10 @@ def score(rows, pairs):
         demand = clamp(100 * math.log1p(u30) / math.log1p(60))
         rr30, rr7 = u30 / 30, u7 / 7
         mom = 50 if u30 < 4 else (clamp(50 * (rr7 / rr30)) if rr30 > 0 else 50)
-        cover = (stock / rr30) if rr30 > 0 else None
-        su = clamp(100 * stock / 60)
+        # Stock still in production counts as sellable: orders are taken against it, so ads may run on it.
+        avail = stock + prod
+        cover = (avail / rr30) if rr30 > 0 else None
+        su = clamp(100 * avail / 60)
         stk = su if cover is None else min(su, clamp(100 * cover / 45))
         s = r["s"]
         ses = atc = conv = cvs = None
@@ -435,25 +437,24 @@ def score(rows, pairs):
         new = age is not None and age <= 30
         if not pz and u30 < 1 and not new:
             v = "SKIP"; why.append("no Vinculum match and no sales")
-        elif stock < 8 or (cover is not None and cover < 10 and stock < 25):
-            if prod >= 30 and u30 >= 5:
-                v = "HOLD"; why.append(f"{stock} {unit} on hand, {prod} in production: scale when it lands")
-            elif u30 >= 5:
-                v = "STOP"; why.append(f"only {stock} {unit} left" + (f", {cover:.0f} days of cover" if cover is not None else "") + f" after {int(u30)} sold in 30 days")
+        elif avail < 8 or (cover is not None and cover < 10 and avail < 25):
+            left = f"{stock} {unit}" + (f" plus {prod} in production" if prod else "")
+            if u30 >= 5:
+                v = "STOP"; why.append(f"only {left} left" + (f", {cover:.0f} days of cover" if cover is not None else "") + f" after {int(u30)} sold in 30 days")
             else:
-                v = "SKIP"; why.append(f"low stock ({stock} {unit}) and low demand ({int(u30)} sold)")
+                v = "SKIP"; why.append(f"low stock ({left}) and low demand ({int(u30)} sold)")
         elif u30 <= 2 and stock >= 80 and not new and (age is None or age > 120):
             v = "CLEAR"; why.append(f"{stock} {unit}, {int(u30)} sold in 30 days: clearance candidate, ads will not fix it")
         elif cover is not None and cover < 21:
-            v = "HOLD"; why.append(f"selling fast but {cover:.0f} days of cover ({stock} {unit})" + (f", {prod} more in production" if prod else "") + ": replenish before scaling")
-        elif core is not None and core <= 1 and u30 >= 4:
+            v = "HOLD"; why.append(f"selling fast but {cover:.0f} days of cover ({stock} {unit} on hand" + (f" plus {prod} in production" if prod else "") + "): replenish before scaling")
+        elif core is not None and core <= 1 and u30 >= 4 and prod < 8:
             v = "HOLD"; why.append(f"sizes broken: only {core} of S, M, L, XL can be paired ({stock} {unit} in total)")
         elif ret is not None and u30 >= 8 and ret > 0.35:
             v = "HOLD"; why.append(f"{ret * 100:.0f}% of gross sales reversed (returns/cancellations): check fit or quality first")
         elif sc >= 62 and u30 >= 8:
-            v = "PUSH"; why.append(f"{int(u30)} sold in 30 days, {stock} {unit}" + (f", {cover:.0f} days cover" if cover else ""))
-        elif new and stock >= 30 and (content is None or content >= 75):
-            v = "TEST"; why.append(f"launched {age} days ago, {stock} {unit}, {mc} images: give it a test budget")
+            v = "PUSH"; why.append(f"{int(u30)} sold in 30 days, {stock} {unit}" + (f" plus {prod} in production" if prod else "") + (f", {cover:.0f} days cover" if cover else ""))
+        elif new and avail >= 30 and (content is None or content >= 75):
+            v = "TEST"; why.append(f"launched {age} days ago, {stock} {unit}" + (f" plus {prod} in production" if prod else "") + f", {mc} images: give it a test budget")
         elif cvs is not None and ses >= 2000 and cvs < 35:
             v = "FIX"; why.append(f"{ses:,} landing sessions but {conv * 100:.2f}% buy: fix the page or creative before more spend")
         elif sc >= 50 and u30 >= 4:
@@ -463,9 +464,7 @@ def score(rows, pairs):
         if v in ("PUSH", "TEST") and content is not None and content < 60:
             why.append(f"needs more images ({mc})")
         if v == "PUSH" and core is not None and core <= 2:
-            why.append(f"{core} of 4 core sizes pairable")
-        if v in ("PUSH", "TEST") and pz and prod and prod >= stock:
-            why.append(f"{prod} more in production")
+            why.append(f"{core} of 4 core sizes pairable from stock on hand")
         if not pz and v != "SKIP":
             why.append("not matched in Vinculum, using Shopify stock")
         if v == "PUSH" and mom >= 75:
