@@ -185,6 +185,47 @@ section{scroll-margin-top:12px}
 .segdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
 tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
 @media (max-width:720px){.mixrow{grid-template-columns:1fr auto}.mixrow .stack{grid-column:1/-1;order:3}}
+
+/* Overview: figures with their trend, then where the result came from. */
+.oseg{display:inline-flex;gap:4px}
+.oseg button{font:inherit;font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.oseg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.okpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.okpi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.okpi .k{font-size:12.5px;color:var(--muted);font-weight:600}
+.okpi .v{display:flex;align-items:flex-end;gap:6px;font-family:var(--display);font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.okpi .v svg{margin-left:auto;width:64px;height:26px;flex:none}
+.okpi .d{font-size:12.5px;color:var(--muted)}
+.okpi .d b{font-weight:650}.okpi .good{color:var(--ok)}.okpi .poor{color:var(--stop)}
+.ospark{fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.osparkdot{fill:var(--accent)}
+.ogrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+.omini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.omini h4{margin:0 0 2px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.omini b{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.omini svg{display:block;width:100%;height:auto;overflow:visible}
+.ocol{fill:#257de0}.ocol.old{opacity:.38}.oline{fill:none;stroke:#257de0;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.odot{fill:#257de0}.odot.old{opacity:.38}
+.oaxis{stroke:var(--line);stroke-width:1}.otick{font-size:10px;fill:var(--muted)}
+.okey{font-size:12px;color:var(--muted);margin:8px 0 0}
+.frow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.frow:first-child{border-top:0;padding-top:0}
+.frow .nm b{display:block;font-weight:600}.frow .nm span{font-size:12px;color:var(--muted)}
+.ftrack{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.ftrack i{display:block;height:100%;border-radius:99px;background:#257de0}
+.frow .rt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.frow .rt small{display:block;font-size:12px;color:var(--muted)}
+.rt .good{color:var(--ok)}.rt .poor{color:var(--stop)}
+.crow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 84px 112px;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.crow:first-child{border-top:0;padding-top:0}
+.crow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.crow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.crow .r small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.ohead{font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 4px}.ohead:first-child{margin-top:0}
+.prow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ohead+.prow{border-top:0}
+.prow .nm{flex:1;min-width:0}.prow .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow .nm span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.prow .r small{display:block;font-size:12px;color:var(--muted)}
+.ostock{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ostock .txt{flex:1;min-width:220px}.ostock .txt b{display:block;font-size:15px}
+.ostock a{font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}
+.ostock a:hover{text-decoration:underline}
+@media (max-width:860px){.ogrid{grid-template-columns:minmax(0,1fr)}.omini{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:minmax(0,1fr) 78px 96px}.crow .ftrack{display:none}.okpis{grid-template-columns:repeat(2,minmax(0,1fr))}.okpi .v{font-size:21px}.okpi .v svg{display:none}.frow{grid-template-columns:minmax(0,1fr) 60px auto}}
 </style>
 </head>
 <body>
@@ -203,6 +244,21 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
   <div class="jump"><a href="#daily">Daily stock check</a><a href="#performance">Performance by date</a><a href="#segments">Audience segments</a><a href="#weekly">Week in review</a></div>
 </div>
 <div class="wrap">
+
+  <section id="overview">
+    <div class="sechead"><h2>Performance at a glance</h2><span class="meta" id="o-meta"></span><span class="oseg" id="o-range" role="group" aria-label="Period"></span></div>
+    <div class="okpis" id="o-kpis"></div>
+    <div class="ogrid">
+      <div class="card"><h3>Day by day</h3><div id="o-trend"></div></div>
+      <div class="card"><h3>From click to purchase</h3><div id="o-funnel"></div></div>
+    </div>
+    <div class="ogrid">
+      <div class="card"><h3>Where the money went</h3><div id="o-camp"></div></div>
+      <div class="card"><h3>Products: what earned and what did not</h3><div id="o-prod"></div></div>
+    </div>
+    <div class="card" id="o-stock"></div>
+    <div class="card"><h3>How to read this page</h3><div id="o-notes"></div></div>
+  </section>
 
   <section id="daily">
     <div class="sechead"><h2>Daily stock check</h2><span class="meta" id="d-meta"></span></div>
@@ -514,8 +570,94 @@ tr.grp td{background:rgba(120,130,160,.09);font-weight:600}
     $("s-seg").addEventListener("change",function(e){stt.seg=e.target.value;draw()});
     draw();list($("s-notes"),S.notes,"");
   }
+
+  /* ---------- overview: the account at a glance, built from the day-by-day ad rows and the morning stock check ---------- */
+  var OV={P:null,D:null,n:7};
+  function svgEl(tag,at,text){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=text;return e}
+  function lakh(v){return v>=1e7?"₹"+(v/1e7).toFixed(2)+" cr":v>=1e5?"₹"+(v/1e5).toFixed(2)+"L":rs(v)}
+  function dsh(x){var d=new Date(x+"T00:00:00");return isNaN(d)?x:d.toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+  function overview(){
+    var P=OV.P,D=OV.D;if(!$("o-kpis"))return;
+    if(!P||!P.rows||!P.rows.length){$("o-meta").textContent="Waiting for data";return}
+    var ads=P.ads||{},prods=P.products||{},rows=P.rows.filter(function(r){return r[0]===r[1]}),days=[];
+    rows.forEach(function(r){if(days.indexOf(r[0])<0)days.push(r[0])});days.sort();
+    if(!days.length){$("o-meta").textContent="Waiting for day-by-day data";return}
+    var n=Math.min(OV.n,days.length),cur=days.slice(-n),prev=days.slice(-2*n,-n),hasPrev=prev.length===n&&days.length>=2*n;
+    /* Store-visit and reach campaigns are not run for website purchases, so return is worked out on the rest. */
+    function buys(id){var a=ads[id]||{};return a.k!=="omni"&&!/awareness|reach/i.test(a.c||"")}
+    function agg(list,f){var t={spend:0,imp:0,clk:0,lpv:0,atc:0,co:0,pur:0,val:0,cs:0};rows.forEach(function(r){if(list.indexOf(r[0])<0||(f&&!f(r)))return;t.spend+=r[3];t.imp+=r[4];t.clk+=r[5];t.lpv+=r[6];t.atc+=r[7];t.co+=r[8];t.pur+=r[9];t.val+=r[10];if(buys(r[2]))t.cs+=r[3]});return t}
+    function div(a,b){return b?a/b:null}
+    var A=agg(cur),B=hasPrev?agg(prev):null,span=days.slice(-14),per=span.map(function(d){return agg([d])});
+    $("o-meta").textContent=day(cur[0])+" to "+day(cur[n-1])+(hasPrev?", against the "+n+" days before":"");
+    var rg=$("o-range");rg.textContent="";[7,14].forEach(function(k){if(k>days.length&&k!==7)return;var b=el("button",null,k+" days");b.type="button";b.setAttribute("aria-pressed",OV.n===k?"true":"false");b.addEventListener("click",function(){OV.n=k;overview()});rg.appendChild(b)});
+
+    /* key figures */
+    function spark(v){v=v.filter(function(x){return x!=null&&isFinite(x)});if(v.length<3)return null;var lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),W=76,H=28,p=3,X=function(i){return p+(W-2*p)*i/(v.length-1)},Y=function(x){return H-p-(H-2*p)*(hi===lo?.5:(x-lo)/(hi-lo))};
+      var g=svgEl("svg",{viewBox:"0 0 "+W+" "+H,"aria-hidden":"true"});g.appendChild(svgEl("polyline",{"class":"ospark",points:v.map(function(x,i){return X(i).toFixed(1)+","+Y(x).toFixed(1)}).join(" ")}));g.appendChild(svgEl("circle",{"class":"osparkdot",cx:X(v.length-1).toFixed(1),cy:Y(v[v.length-1]).toFixed(1),r:2.4}));return g}
+    function kpi(label,text,c,p,dir,series,sub){var t=el("div","card okpi");t.appendChild(el("span","k",label));var v=el("span","v",text),sp=spark(series);if(sp)v.appendChild(sp);t.appendChild(v);
+      var d=el("span","d");if(c!=null&&p){var ch=Math.round(100*(c-p)/p),b=el("b",dir?(ch*dir>0?"good":ch*dir<0?"poor":null):null,(ch>=0?"+":"")+ch+"%");d.appendChild(b);d.appendChild(document.createTextNode(" on the "+n+" days before"))}else if(sub)d.textContent=sub;t.appendChild(d);
+      if(sub&&c!=null&&p){t.appendChild(el("span","d",sub))}return t}
+    var K=$("o-kpis");K.textContent="";
+    var roas=div(A.val,A.cs),cpp=div(A.cs,A.pur),ctr=div(A.clk,A.imp);
+    K.appendChild(kpi("Ad spend",lakh(A.spend),A.spend,B&&B.spend,0,per.map(function(x){return x.spend})));
+    K.appendChild(kpi("Purchase value",lakh(A.val),A.val,B&&B.val,1,per.map(function(x){return x.val})));
+    K.appendChild(kpi("Return on purchase campaigns",roas==null?"–":roas.toFixed(2),roas,B&&div(B.val,B.cs),1,per.map(function(x){return div(x.val,x.cs)})));
+    K.appendChild(kpi("Website purchases",num(A.pur),A.pur,B&&B.pur,1,per.map(function(x){return x.pur})));
+    K.appendChild(kpi("Cost per purchase",cpp==null?"–":rs(cpp),cpp,B&&div(B.cs,B.pur),-1,per.map(function(x){return div(x.cs,x.pur)})));
+    K.appendChild(kpi("Click rate",ctr==null?"–":(100*ctr).toFixed(2)+"%",ctr,B&&div(B.clk,B.imp),1,per.map(function(x){return div(x.clk,x.imp)})));
+
+    /* day by day: three small charts on the same days; the days before the chosen period are drawn lighter */
+    function mini(title,vals,fmt,line){var w=el("div");w.appendChild(el("h4",null,title));var last=vals[vals.length-1];w.appendChild(el("b",null,last==null?"–":fmt(last)));
+      var W=260,H=96,L=2,T=6,Bm=16,pw=W-2*L,ph=H-T-Bm,m=span.length,mx=Math.max.apply(null,vals.map(function(x){return x||0}).concat([1e-9])),band=pw/m,bw=Math.max(3,Math.min(16,band-3)),Y=function(x){return T+ph-ph*(x||0)/mx};
+      var g=svgEl("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":title+" for each of the last "+m+" days. The table below has the figures."});g.appendChild(svgEl("line",{x1:L,x2:W-L,y1:T+ph,y2:T+ph,"class":"oaxis"}));
+      if(line){var pts=[];vals.forEach(function(x,i){if(x!=null)pts.push((L+band*i+band/2).toFixed(1)+","+Y(x).toFixed(1))});g.appendChild(svgEl("polyline",{"class":"oline",points:pts.join(" ")}))}
+      vals.forEach(function(x,i){if(x==null)return;var old=cur.indexOf(span[i])<0,cx=L+band*i+band/2,sh=line?svgEl("circle",{"class":"odot"+(old?" old":""),cx:cx,cy:Y(x),r:3}):svgEl("rect",{"class":"ocol"+(old?" old":""),x:cx-bw/2,y:Y(x),width:bw,height:Math.max(1,T+ph-Y(x)),rx:Math.min(3,bw/2)});
+        sh.appendChild(svgEl("title",{},dsh(span[i])+": "+fmt(x)));g.appendChild(sh)});
+      g.appendChild(svgEl("text",{x:L,y:H-3,"class":"otick"},dsh(span[0])));g.appendChild(svgEl("text",{x:W-L,y:H-3,"text-anchor":"end","class":"otick"},dsh(span[m-1])));w.appendChild(g);return w}
+    var T=$("o-trend");T.textContent="";var mm=el("div","omini");
+    mm.appendChild(mini("Ad spend",per.map(function(x){return x.spend}),lakh));
+    mm.appendChild(mini("Return on purchase campaigns",per.map(function(x){return div(x.val,x.cs)}),function(v){return v.toFixed(2)},true));
+    mm.appendChild(mini("Website purchases",per.map(function(x){return x.pur}),num));T.appendChild(mm);
+    T.appendChild(el("p","okey","Darker marks are the "+n+" days in view; lighter ones are the days before. Hover a mark for its figure."));
+    var dt=el("details","viz-table"),tb=el("table"),hr=el("tr");dt.appendChild(el("summary",null,"Show as a table"));["Day","Spend","Purchases","Purchase value","Return"].forEach(function(t,i){hr.appendChild(el("th",i?"r":null,t))});tb.appendChild(hr);
+    span.slice().reverse().forEach(function(d,i){var x=per[span.length-1-i],r=el("tr"),ro=div(x.val,x.cs);[day(d),rs(x.spend),num(x.pur),rs(x.val),ro==null?"–":ro.toFixed(2)].forEach(function(t,j){r.appendChild(el("td",j?"r":null,t))});tb.appendChild(r)});dt.appendChild(tb);T.appendChild(dt);
+
+    /* funnel: how many carry on at each step, against the period before */
+    var F=$("o-funnel");F.textContent="";
+    [["Clicked the ad","of people shown it",A.clk,A.imp,B&&B.clk,B&&B.imp],["Reached the page","of clicks",A.lpv,A.clk,B&&B.lpv,B&&B.clk],["Added to cart","of page visits",A.atc,A.lpv,B&&B.atc,B&&B.lpv],["Started checkout","of carts",A.co,A.atc,B&&B.co,B&&B.atc],["Bought","of checkouts",A.pur,A.co,B&&B.pur,B&&B.co]].forEach(function(x){
+      var rate=div(x[2],x[3]),pr=x[5]?div(x[4],x[5]):null,r=el("div","frow"),nm=el("div","nm");nm.appendChild(el("b",null,x[0]));nm.appendChild(el("span",null,num(x[2])+" "+x[1]));r.appendChild(nm);
+      var tr=el("div","ftrack"),bar=el("i");bar.style.width=Math.max(1,Math.min(100,100*(rate||0)))+"%";tr.appendChild(bar);r.appendChild(tr);
+      var rt=el("div","rt",rate==null?"–":(100*rate).toFixed(rate<.1?2:1)+"%");if(rate!=null&&pr){var dp=100*(rate-pr),sm=el("small",dp>0.005?"good":dp<-0.005?"poor":null,(dp>=0?"+":"")+dp.toFixed(Math.abs(dp)<1?2:1)+" pts");rt.appendChild(sm)}r.appendChild(rt);F.appendChild(r)});
+    F.appendChild(el("p","okey","Each bar is the share that carried on to that step. Points show the change on the "+n+" days before."));
+
+    /* where the money went: by campaign */
+    function cname(c){return String(c||"Unnamed").replace(/^SHOP_\d+_/i,"").replace(/^adyogi_/i,"").replace(/^Conversions_/i,"").replace(/_/g," ")}
+    var cmap={};rows.forEach(function(r){var inC=cur.indexOf(r[0])>=0,inP=hasPrev&&prev.indexOf(r[0])>=0;if(!inC&&!inP)return;var a=ads[r[2]]||{},k=a.c||"Unnamed",o=cmap[k]=cmap[k]||{c:k,spend:0,val:0,pur:0,prev:0,omni:a.k==="omni",reach:/awareness|reach/i.test(k)};if(inC){o.spend+=r[3];o.val+=r[10];o.pur+=r[9]}else o.prev+=r[3]});
+    var cl=Object.keys(cmap).map(function(k){return cmap[k]}).filter(function(o){return o.spend>0}).sort(function(a,b){return b.spend-a.spend}),C=$("o-camp");C.textContent="";
+    cl.forEach(function(o){var r=el("div","crow"),nm=el("div","nm",cname(o.c));nm.title=o.c;r.appendChild(nm);var tr=el("div","ftrack"),bar=el("i");bar.style.width=Math.max(1,100*o.spend/cl[0].spend)+"%";tr.appendChild(bar);r.appendChild(tr);
+      var sp=el("div","r",lakh(o.spend));sp.appendChild(el("small",null,Math.round(100*o.spend/A.spend)+"% of spend"));r.appendChild(sp);
+      var ro=el("div","r",o.omni?"Store visits":o.reach?"Reach":o.spend?(o.val/o.spend).toFixed(2):"–");ro.appendChild(el("small",null,o.omni||o.reach?"not a sales campaign":num(o.pur)+" purchases"));r.appendChild(ro);C.appendChild(r)});
+    if(!cl.length)C.appendChild(el("p","empty","No spend in this period."));
+
+    /* products: single-product ads only */
+    var pm={};rows.forEach(function(r){if(cur.indexOf(r[0])<0)return;var a=ads[r[2]]||{};if(a.k!=="product"||!a.p)return;var o=pm[a.p]=pm[a.p]||{p:a.p,spend:0,val:0,pur:0};o.spend+=r[3];o.val+=r[10];o.pur+=r[9]});
+    var pl=Object.keys(pm).map(function(k){return pm[k]}),earn=pl.filter(function(o){return o.pur>0}).sort(function(a,b){return b.val-a.val}).slice(0,5),waste=pl.filter(function(o){return !o.pur&&o.spend>=1000}).sort(function(a,b){return b.spend-a.spend}).slice(0,5),PB=$("o-prod");PB.textContent="";
+    function prow(o,right,small){var r=el("div","prow"),nm=el("span","nm"),st=prods[o.p];nm.title=o.p;nm.appendChild(el("b",null,o.p));nm.appendChild(el("span",null,small+(st&&st.stock!=null?" · "+num(st.stock)+" on hand"+(st.production?" + "+num(st.production)+" coming":""):"")));r.appendChild(nm);if(st&&st.verdict&&st.verdict!=="Keep")r.appendChild(pill(st.verdict));r.appendChild(el("span","r",right));return r}
+    PB.appendChild(el("div","ohead","Earning most"));earn.forEach(function(o){PB.appendChild(prow(o,rs(o.val),"return "+(o.val/o.spend).toFixed(2)+" on "+rs(o.spend)))});if(!earn.length)PB.appendChild(el("p","empty","No single-product ad recorded a purchase in this period."));
+    PB.appendChild(el("div","ohead","Spending without a purchase"));waste.forEach(function(o){PB.appendChild(prow(o,rs(o.spend),"no purchases"))});if(!waste.length)PB.appendChild(el("p","empty","No single-product ad spent ₹1,000 or more without a purchase."));
+
+    /* stock: the short version, with the way into the full check */
+    var SB=$("o-stock");SB.textContent="";var w=el("div","ostock");
+    if(D&&D.day){var al=D.alerts||[],cnt=function(re){return al.filter(function(a){return re.test(a.level||"")}).length},stop=cnt(/^stop/i),hold=cnt(/^hold/i),watch=cnt(/^watch/i),risk=al.filter(function(a){return /^(stop|hold)/i.test(a.level||"")}).reduce(function(t,a){return t+(a.spend||0)},0);
+      var tx=el("div","txt");tx.appendChild(el("b",null,stop+hold?rs(risk)+" was spent on "+(stop+hold)+" "+(stop+hold===1?"product":"products")+" short of stock on "+dsh(D.day):"Every advertised product had stock on "+dsh(D.day)));
+      tx.appendChild(el("span","meta",num(D.ok_count)+" healthy, "+watch+" to watch"+(stop?", "+stop+" to stop":"")+(hold?", "+hold+" to hold":"")+". Stock in production counts as available."));w.appendChild(tx);
+      if(stop)w.appendChild(pill("Stop · "+stop));if(hold)w.appendChild(pill("Hold · "+hold));if(watch)w.appendChild(pill("Watch · "+watch))}
+    else w.appendChild(el("div","txt","The morning stock check has not run yet."));
+    var go=el("a",null,"See stock alerts");go.href="#daily";w.appendChild(go);SB.appendChild(w);
+    list($("o-notes"),["Figures are Meta's own, at the ad account's attribution setting, so treat return as directional.","Return and cost per purchase leave out store-visit (OMNI) and reach campaigns, which are not run for website purchases. Ad spend and the funnel include every campaign.","Products covers single-product ads only; catalogue and collection ads cannot be tied to one product.","Day-by-day history starts on "+day(days[0])+"."],"");
+  }
   function load(f,fn){window.MulmulDocs.get(f).then(fn).catch(function(){fn(null)})}
-  load("daily.json",daily);load("periods.json",perf);load("audience.json",aud);load("segments.json",segs);load("weekly.json",weekly);
+  load("daily.json",function(d){daily(d);OV.D=d;overview()});load("periods.json",function(P){perf(P);OV.P=P;overview()});load("audience.json",aud);load("segments.json",segs);load("weekly.json",weekly);
 })();
 </script>
 </body>
