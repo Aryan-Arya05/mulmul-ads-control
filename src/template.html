@@ -138,7 +138,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 <nav class="mside" id="mside" aria-label="Ads Control menu">
   <div class="mbrand"><span class="mknot"></span><div>Ads Control<small>Shop Mulmul</small></div></div>
   <details class="mgrp" open><summary>Ads vs Stock</summary>
-    <a href="#stock" data-k="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Overview</span></a>
+    <a href="#overview" data-k="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Overview</span></a>
+    <a href="#daily" data-k="daily"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg><span>Stock alerts</span></a>
     <a href="#performance" data-k="performance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M9 5v14"/></svg><span>Performance by date</span></a>
     <a href="#segments" data-k="segments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></svg><span>Audience segments</span></a>
     <a href="#weekly" data-k="weekly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Week in review</span></a>
@@ -258,18 +259,18 @@ __BODY_SITE__
 (function(){
   var META={dash:__META_D__,scorer:__META_S__,site:__META_W__},TITLE={dash:"Ads vs Stock",scorer:"Ad Product Scorer",site:"Site Audit"},VIEWS=["dash","scorer","site"];
   function g(i){return document.getElementById(i)}
-  var SUB={daily:"Overview",performance:"Performance by date",segments:"Audience segments",weekly:"Week in review"};
+  var SUB={overview:"Overview",daily:"Stock alerts",performance:"Performance by date",segments:"Audience segments",weekly:"Week in review"};
   /* One screen at a time. Inside Ads vs Stock only the chosen section is shown; Overview is the daily stock check. */
   function show(v,target){
     VIEWS.forEach(function(x){g("view-"+x).hidden=x!==v;g("tab-"+x).setAttribute("aria-selected",x===v?"true":"false")});
-    var sub=v==="dash"?(SUB[target]?target:"daily"):null;
+    var sub=v==="dash"?(SUB[target]?target:"overview"):null;
     Object.keys(SUB).forEach(function(k){var sec=g(k);if(sec)sec.hidden=k!==sub});
     g("band-title").textContent=sub?SUB[sub]:TITLE[v];g("band-meta").textContent=META[v];g("jump").hidden=true;
     var links=document.querySelectorAll("#mside a[data-k]");for(var i=0;i<links.length;i++){var on=links[i].getAttribute("data-k")===(sub||v);links[i].classList.toggle("on",on);if(on)links[i].setAttribute("aria-current","page");else links[i].removeAttribute("aria-current")}
     if(window.scrollTo)window.scrollTo(0,0);
     try{window.dispatchEvent(new Event("resize"))}catch(e){}
   }
-  function route(){var h=(location.hash||"").replace("#","");if(h==="scorer"||h==="site")show(h);else show("dash",SUB[h]?h:"daily")}
+  function route(){var h=(location.hash||"").replace("#","");if(h==="scorer"||h==="site")show(h);else show("dash",SUB[h]?h:"overview")}
   (function(){var w=document.querySelector("#app .who"),f=g("mfoot");if(w&&f)f.appendChild(w)})();
   [["dash","stock"],["scorer","scorer"],["site","site"]].forEach(function(x){g("tab-"+x[0]).addEventListener("click",function(){if(location.hash!=="#"+x[1])location.hash=x[1];route();if(window.scrollTo)window.scrollTo(0,0)})});
   window.addEventListener("hashchange",route);window.MulmulRoute=route;window.MulmulSetMeta=function(v,text){META[v]=text;route()};route();
